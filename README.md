@@ -166,11 +166,14 @@ lua/config/lazy.lua            Plugin manager setup
 lua/config/options.lua         Standard user option extension point
 lua/config/keymaps.lua         Empty user mapping extension point
 lua/config/autocmds.lua        Readability highlights and mode backgrounds
+lua/config/database.lua        Database environment label, colours and winbar (inert by default)
+lua/plugins/database-environment.lua  Lualine database environment component (inert by default)
 lua/plugins/blink.lua          Tab accepts completion, then falls back
 lua/plugins/flash.lua          Disable Flash backdrop dimming
 lua/plugins/mini-splitjoin.lua  Enable mini.splitjoin (gS)
 lua/plugins/example.lua        Inactive starter examples; returns {}
 tests/validate.lua             Disposable-instance migration checks
+tests/validate-database.lua    Database environment indicator checks
 AGENTS.md                      Standing maintenance and safety guidance
 ```
 
@@ -343,6 +346,38 @@ Visual selections use `#475B80` / white; Flash labels use `#67E8F9` / black and
 bold; line numbers use `#8B91A7`; inlay hints use `#A0A8BC`. Unrelated highlight
 attributes are preserved. The PersonalReadability augroup prevents duplicate
 autocommands when the file is reloaded. Flash's backdrop remains disabled.
+
+## Database environment indicator
+
+SQL support comes from the official LazyVim `lang.sql` extra (vim-dadbod,
+vim-dadbod-ui, vim-dadbod-completion, blink.cmp source). This configuration adds
+only a display layer for it; it contains no connection details and no credentials.
+Connectivity, authentication and secrets belong to whatever launches Neovim.
+
+A launcher can set these environment variables before starting `nvim`:
+
+| Variable | Meaning |
+| --- | --- |
+| `NVIM_DB_ENV` | Environment key: `dev`, `qa` or `prod`. Any other value gets a neutral style. |
+| `NVIM_DB_CLUSTER` | Optional free-text label shown after the environment. |
+| `DBUI_URL`, `DBUI_NAME` | Native vim-dadbod-ui variables that define one connection (see `:help dadbod-ui`). |
+
+When `NVIM_DB_ENV` is set, a bold label (for example `󰆼 PRODUCTION · Green`) appears:
+
+- in Lualine, as the first item after the mode (`lua/plugins/database-environment.lua`);
+- in a winbar on Dadbod UI, query and result windows only (`lua/config/database.lua`).
+
+Colours are fixed, so they do not change with Vim mode, and reuse the mode palette:
+DEV green (`#192D24` / `#A6E3A1`), QA orange (`#332D20` / `#FAB387`), PRODUCTION red
+(`#38232A` / `#F38BA8`). The highlight group is `DatabaseEnvironment`; it is
+reapplied on ColorScheme, and the `DatabaseEnvironment` augroup is reload-safe.
+Without `NVIM_DB_ENV`, Neovim behaves exactly as before. Nothing here is
+platform-specific. A red label does not make a connection read-only; use a
+database-enforced read-only account for production.
+
+Check it with `nvim --headless -u NONE -i NONE -n -l tests/validate-database.lua`
+(NVIM_APPNAME unset). It starts separate instances with and without the variables
+and does not touch any database.
 
 ## Validation and troubleshooting
 

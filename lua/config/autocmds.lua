@@ -69,3 +69,6 @@ vim.api.nvim_create_autocmd({
 })
 
 update_mode_background()
+
+-- Database environment indicator (inert unless NVIM_DB_ENV is set by a launcher).
+require("config.database").setup()

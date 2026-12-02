@@ -101,6 +101,29 @@ Visual Line/Visual Block `#29233D`, Replace `#38232A`, Command `#332D20`. Preser
 the Normal foreground and other attributes. Other UI groups may have their own
 backgrounds; do not globally recolour them without a request.
 
+## Database integration
+
+SQL uses the official LazyVim `lang.sql` extra (Dadbod, Dadbod UI, blink.cmp source).
+This repository only displays which database environment a session targets.
+
+- Keep this repository portable and employer-independent: no hostnames, usernames,
+  account IDs, cloud profiles, regions, tokens or company names in any tracked
+  file. Connectivity, authentication and secrets belong to an external launcher.
+- The launcher communicates through environment variables: `NVIM_DB_ENV`
+  (`dev`/`qa`/`prod`), optional `NVIM_DB_CLUSTER`, and the native `DBUI_URL` /
+  `DBUI_NAME`. Do not add connection definitions to Lua, `vim.g.dbs` or
+  `lazyvim.json`.
+- `lua/config/database.lua` and `lua/plugins/database-environment.lua` must stay
+  inert when `NVIM_DB_ENV` is unset, so plain `nvim` is unchanged. Do not modify
+  installed Dadbod plugin source; adapt behaviour outside the plugin.
+- Environment colours reuse the mode palette: DEV green, QA orange, PROD red. They
+  must be fixed (not mode-dependent), visible in Lualine and in database windows,
+  and must not alter the mode backgrounds owned by `autocmds.lua`.
+- A red indicator is not a safety control. Never describe it as making production
+  read-only. Never store tokens or passwords in Dadbod saved connections.
+- Keep it cross-platform (no Windows-only paths or shell calls in this repository).
+- Validate with `tests/validate-database.lua` and `tests/validate.lua`.
+
 ## Keybindings and documentation
 
 Use meaningful mapping descriptions and which-key discovery where practical.
